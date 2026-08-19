@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>異世界転生ステータス診断 ―女神の泉―</title>
+<style>
+  :root{
+    --bg:#241b4d;
+    --panel:rgba(255,255,255,0.90);
+    --panel2:rgba(255,247,235,0.95);
+    --garnet:#ff9fb0;
+    --garnet-light:#ff7a97;
+    --gold:#e8a944;
+    --gold-dim:#c98f2e;
+    --text:#4a3766;
+    --text-dim:#8577a0;
+    --line:#efe1c8;
+    --glow:#ffe9a8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 50% 8%, rgba(255,233,168,0.55), transparent 42%),
+      radial-gradient(ellipse at 80% 15%, rgba(255,159,176,0.35), transparent 55%),
+      radial-gradient(ellipse at 10% 90%, rgba(122,110,220,0.35), transparent 55%),
+      linear-gradient(180deg,#2c2168 0%,#4a3a8c 45%,#7d5aa6 100%);
+    color:var(--text);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","游明朝",serif;
+    display:flex;
+    justify-content:center;
+    padding:32px 14px;
+    line-height:1.75;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧";
+    position:fixed;
+    top:6%; left:0; right:0;
+    text-align:justify;
+    letter-spacing:1em;
+    color:rgba(255,255,255,0.35);
+    font-size:13px;
+    pointer-events:none;
+  }
+  #app{
+    width:100%;
+    max-width:600px;
+    position:relative;
+    z-index:1;
+  }
+  .frame{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:36px 26px;
+    position:relative;
+    box-shadow:0 25px 70px rgba(40,20,80,0.45), 0 0 60px rgba(255,233,168,0.25);
+  }
+  .frame::before{
+    content:"";
+    position:absolute; inset:9px;
+    border:1px solid rgba(232,169,68,0.35);
+    border-radius:16px;
+    pointer-events:none;
+  }
+  .eyebrow{
+    letter-spacing:.35em;
+    font-size:11px;
+    color:var(--gold-dim);
+    text-align:center;
+    margin-bottom:10px;
+  }
+  h1{
+    text-align:center;
+    font-size:23px;
+    font-weight:600;
+    letter-spacing:.06em;
+    background:linear-gradient(90deg,var(--gold-dim),var(--gold),var(--garnet-light));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin:0 0 6px;
+  }
+  .sub{
+    text-align:center;
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:26px;
+  }
+  .goddess-icon{
+    text-align:center;
+    font-size:34px;
+    margin-bottom:6px;
+    filter:drop-shadow(0 0 14px rgba(255,233,168,0.8));
+  }
+  h2{
+    font-size:15px;
+    letter-spacing:.05em;
+    color:var(--gold-dim);
+    border-bottom:1px solid var(--line);
+    padding-bottom:10px;
+    margin:0 0 18px;
+    font-weight:600;
+  }
+  .hidden{display:none !important;}
+  .field{margin-bottom:22px;}
+  label{display:block;font-size:13px;color:var(--text-dim);margin-bottom:8px;letter-spacing:.03em;}
+  select,textarea,input[type="text"]{
+    width:100%;
+    background:#fffdf7;
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:12px;
+    border-radius:10px;
+    font-size:14px;
+    font-family:inherit;
+  }
+  textarea{resize:vertical;min-height:80px;}
+  select:focus,textarea:focus,input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,169,68,0.18);}
+  .hint{font-size:11px;color:var(--text-dim);margin-top:6px;}
+  button{
+    width:100%;
+    padding:14px;
+    border-radius:999px;
+    border:1px solid var(--gold);
+    background:linear-gradient(180deg,#ffd77a,var(--gold));
+    color:#5a3a12;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:.1em;
+    font-family:inherit;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(232,169,68,0.35);
+    transition:filter .2s, transform .2s;
+  }
+  button:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  button:active{transform:translateY(1px);}
+  button.secondary{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    margin-top:10px;
+    box-shadow:none;
+  }
+  button.option-btn{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#fffdf7;
+    border:1px solid var(--line);
+    color:var(--text);
+    font-size:14px;
+    padding:13px 14px;
+    margin-bottom:10px;
+    letter-spacing:.02em;
+    border-radius:12px;
+    box-shadow:none;
+    font-weight:400;
+  }
+  button.option-btn:hover{border-color:var(--gold);background:#fff6df;transform:translateY(-1px);}
+  .opt-mark{color:var(--gold-dim);margin-right:8px;font-weight:600;}
+
+  /* progress */
+  .prog-wrap{margin-bottom:22px;}
+  .prog-track{height:6px;background:#f1e6cc;border-radius:6px;overflow:hidden;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--garnet-light),var(--gold));width:0%;transition:width .3s;border-radius:6px;}
+  .prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);margin-top:6px;letter-spacing:.05em;}
+  .cat-tag{font-size:11px;color:var(--gold-dim);letter-spacing:.1em;margin-bottom:8px;}
+  #question-text{font-size:16px;margin:0 0 20px;color:var(--text);}
+
+  /* praise toast */
+  #praise-toast{
+    position:fixed;
+    top:24px; left:50%;
+    transform:translateX(-50%) translateY(-12px);
+    background:linear-gradient(135deg,#fff3d0,#ffe0e8);
+    border:1px solid var(--gold);
+    color:#8a4a2e;
+    padding:12px 22px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:.05em;
+    box-shadow:0 10px 30px rgba(232,169,68,0.45);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .35s, transform .35s;
+    z-index:50;
+    white-space:nowrap;
+  }
+  #praise-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* result */
+  .seal{
+    text-align:center;
+    font-size:11px;
+    color:var(--gold-dim);
+    letter-spacing:.3em;
+    margin-bottom:6px;
+  }
+  .title-name{
+    text-align:center;
+    font-size:21px;
+    color:var(--gold-dim);
+    letter-spacing:.05em;
+    margin-bottom:4px;
+  }
+  .class-name{
+    text-align:center;
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:24px;
+  }
+  .iq-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:26px;
+  }
+  .iq-label{font-size:12px;color:var(--text-dim);letter-spacing:.15em;}
+  .iq-num{font-size:44px;color:var(--garnet-light);font-weight:700;}
+
+  .stat-block{margin-bottom:26px;}
+  .stat-row{display:grid;grid-template-columns:70px 1fr 34px;align-items:center;gap:10px;margin-bottom:11px;}
+  .stat-key{font-size:12px;color:var(--text-dim);letter-spacing:.05em;}
+  .stat-track{height:8px;background:#f1e6cc;border-radius:4px;overflow:hidden;}
+  .stat-fill{height:100%;border-radius:4px;}
+  .stat-val{font-size:12px;color:var(--gold-dim);text-align:right;}
+
+  .skill-block{margin-bottom:24px;}
+  .skill-card{
+    background:#fffdf7;
+    border:1px solid var(--line);
+    border-left:3px solid var(--garnet-light);
+    padding:14px 16px;
+    margin-bottom:10px;
+    border-radius:12px;
+  }
+  .skill-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .skill-name{font-size:14px;color:var(--gold-dim);letter-spacing:.03em;}
+  .rarity{font-size:10px;padding:2px 8px;border-radius:10px;letter-spacing:.1em;border:1px solid var(--gold-dim);color:var(--gold-dim);}
+  .rarity.SSR{border-color:var(--gold);color:#b5791a;background:#fff3d0;}
+  .rarity.SR{border-color:var(--garnet-light);color:#c94f6d;}
+  .skill-desc{font-size:12.5px;color:var(--text-dim);}
+
+  .job-reason{
+    background:#fffdf7;
+    border:1px solid var(--line);
+    padding:14px 16px;
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:22px;
+    border-radius:12px;
+  }
+  #share-btn{background:#000;border-color:#333;color:#fff;}
+  #share-btn:hover{filter:brightness(1.3);}
+  .history{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;}
+  .history h3{font-size:12px;color:var(--text-dim);letter-spacing:.1em;margin:0 0 10px;font-weight:normal;}
+  .history-item{font-size:12px;color:var(--text-dim);display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="frame">
+
+  <div class="goddess-icon">✧ ⋆ ﾟ☾ ⋆ ﾟ✧</div>
+  <div class="eyebrow">ZAKURO 脳内美術館 ― 女神の泉</div>
+  <h1>異世界転生ステータス診断</h1>
+  <div class="sub">微笑む女神があなたを見つめている ― さあ、新しい生を占いましょう</div>
+
+  <!-- 1. 属性入力 -->
+  <div id="setup-screen">
+    <h2>女神への自己紹介</h2>
+    <div class="field">
+      <label for="age">年齢層</label>
+      <select id="age">
+        <option value="10">10代</option>
+        <option value="20">20代</option>
+        <option value="30">30代</option>
+        <option value="40">40代以上</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="preference">得意とする資質</label>
+      <select id="preference">
+        <option value="int">理数・論理</option>
+        <option value="wis">言語・知識</option>
+        <option value="cha">対人・共感</option>
+        <option value="mag">創造・芸術</option>
+        <option value="agi">直感・パターン</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="xusername">Xユーザー名（@なし・任意）</label>
+      <div style="display:flex;gap:8px;">
+        <input id="xusername" type="text" placeholder="xxx_yasha" style="flex:1;background:#150a0d;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:2px;font-size:14px;font-family:inherit;">
+        <button type="button" style="width:auto;white-space:nowrap;padding:0 16px;" onclick="fetchXPosts()">取得</button>
+      </div>
+      <div class="hint" id="fetch-status">実際の投稿を自動取得して技能を占います。取得できない場合は下欄に手動で貼り付けてください。</div>
+    </div>
+    <div class="field">
+      <label for="xtext">現世でのXの気配（投稿の雰囲気やよく呟く言葉・自動取得または手動貼り付け）</label>
+      <textarea id="xtext" placeholder="例）短歌を詠んだ / ウイスキーを飲んだ / 競馬の予想を呟いた / コードを書いた……など"></textarea>
+      <div class="hint">この気配から、異界で目覚める特殊技能を占います。空欄でも診断可能です。</div>
+    </div>
+    <button onclick="startTest()">✧ 女神に見てもらう（全70問）✧</button>
+  </div>
+
+  <!-- 2. 出題 -->
+  <div id="test-screen" class="hidden">
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-label"><span id="prog-text">1 / 70</span><span id="prog-cat"></span></div>
+    </div>
+    <div class="cat-tag" id="question-cat"></div>
+    <p id="question-text"></p>
+    <div id="options-container"></div>
+  </div>
+
+  <!-- 3. 結果 -->
+  <div id="result-screen" class="hidden">
+    <div class="seal">✧ 女神があなたに微笑みかけています ✧</div>
+    <div class="title-name" id="title-name"></div>
+    <div class="class-name" id="class-name"></div>
+
+    <div class="iq-row">
+      <span class="iq-label">推定知力指数</span>
+      <span class="iq-num" id="iq-score"></span>
+    </div>
+
+    <div class="stat-block" id="stat-block"></div>
+
+    <div class="skill-block">
+      <h2 style="font-size:14px;border:none;padding:0;margin-bottom:14px;">目覚めし特殊技能</h2>
+      <div id="skill-list"></div>
+    </div>
+
+    <div class="job-reason" id="job-reason"></div>
+
+    <button id="share-btn" onclick="shareOnX()">X (Twitter) で結果をシェア</button>
+    <button class="secondary" onclick="location.reload()">もう一度、女神に会いに行く</button>
+
+    <div class="history hidden" id="history-block">
+      <h3>― これまでの転生記録 ―</h3>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div id="praise-toast"></div>
+
+<script>
+/* ==========================================================
+   A. 問題データベース（70問 / 5属性 × 14問）
+   catKey: int=理数論理 / wis=言語知識 / cha=対人メンタル / mag=創造芸術 / agi=直感パターン
+========================================================== */
+const allQuestions = [
+  // --- INT: 理数・論理・科学 ---
+  {catKey:'int', cat:'理数', q:'2 + 2 × 2 = ?', opts:['8','6','4','10'], ans:1, diff:1},
+  {catKey:'int', cat:'理数', q:'x² − 5x + 6 = 0 の解は？', opts:['1, 6','2, 3','−2, −3','5, 1'], ans:1, diff:3},
+  {catKey:'int', cat:'量子学', q:'シュレーディンガーの猫において、観測前の猫の状態は？', opts:['生きている','死んでいる','生と死が重なり合っている','どちらでもない'], ans:2, diff:5},
+  {catKey:'int', cat:'理数', q:'次の中で素数はどれ？', opts:['9','15','17','21'], ans:2, diff:2},
+  {catKey:'int', cat:'理数', q:'数列 2, 4, 8, 16, ? の次に来る数は？', opts:['18','24','32','20'], ans:2, diff:2},
+  {catKey:'int', cat:'科学', q:'光の速さは約何km/秒？', opts:['3万km/秒','30万km/秒','300万km/秒','3000万km/秒'], ans:1, diff:3},
+  {catKey:'int', cat:'論理', q:'「すべてのAはBである。すべてのBはCである。」から言えることは？', opts:['すべてのAはCである','一部のAはCでない','BはAでない','判断不能'], ans:0, diff:2},
+  {catKey:'int', cat:'科学', q:'相対性理論を提唱したのは誰？', opts:['ニュートン','アインシュタイン','ホーキング','ダーウィン'], ans:1, diff:1},
+  {catKey:'int', cat:'理数', q:'二進数の1010は十進数でいくつ？', opts:['8','10','12','14'], ans:1, diff:3},
+  {catKey:'int', cat:'量子学', q:'シュレーディンガー方程式が扱う対象は？', opts:['波動関数','重力場','電磁波','質量欠損'], ans:0, diff:4},
+  {catKey:'int', cat:'理数', q:'円周率(π)は無理数か有理数か？', opts:['無理数','有理数','整数','分数'], ans:0, diff:2},
+  {catKey:'int', cat:'論理', q:'「風が吹けば桶屋が儲かる」に近い論理構造は？', opts:['因果の連鎖','矛盾律','背理法','帰納法'], ans:0, diff:3},
+  {catKey:'int', cat:'理数', q:'数列 1, 1, 2, 3, 5, 8, ? の次は？', opts:['11','13','12','10'], ans:1, diff:2},
+  {catKey:'int', cat:'科学', q:'孤立系におけるエントロピーの性質として正しいのは？', opts:['常に増大する','常に一定である','常に減少する','定義できない'], ans:0, diff:4},
+
+  // --- WIS: 言語・漢字・知識 ---
+  {catKey:'wis', cat:'漢字', q:'「一筋縄」の正しい読み方は？', opts:['いちすじなわ','ひとすじなわ','いっきなわ','ひとじょうなわ'], ans:1, diff:2},
+  {catKey:'wis', cat:'言葉', q:'「琴線に触れる」の意味は？', opts:['感動させる','怒らせる','無視する','驚かせる'], ans:0, diff:3},
+  {catKey:'wis', cat:'漢字', q:'「逢瀬」の読み方は？', opts:['おうせ','ほうせ','あいせ','ごうせ'], ans:0, diff:3},
+  {catKey:'wis', cat:'知識', q:'江戸幕府を開いたのは誰？', opts:['徳川家康','織田信長','豊臣秀吉','足利尊氏'], ans:0, diff:1},
+  {catKey:'wis', cat:'漢字', q:'「柘榴」の読み方は？', opts:['ざくろ','せきりゅう','たくりゅう','しゃくろ'], ans:0, diff:2},
+  {catKey:'wis', cat:'知識', q:'『万葉集』が編まれたのは何時代？', opts:['奈良時代','平安時代','鎌倉時代','江戸時代'], ans:0, diff:3},
+  {catKey:'wis', cat:'言葉', q:'「杞憂」の意味は？', opts:['無用の心配','深い喜び','強い怒り','急な別れ'], ans:0, diff:3},
+  {catKey:'wis', cat:'知識', q:'世界で最も長い川は？', opts:['ナイル川','アマゾン川','長江','黄河'], ans:0, diff:1},
+  {catKey:'wis', cat:'文化', q:'「侘び寂び」が表す美意識に近いのは？', opts:['簡素で静かな美','華やかで派手な美','力強い美','対称的な美'], ans:0, diff:4},
+  {catKey:'wis', cat:'文学', q:'「五・七・五・七・七」の定型詩は？', opts:['短歌','俳句','川柳','漢詩'], ans:0, diff:2},
+  {catKey:'wis', cat:'言葉', q:'「敷居が高い」の本来の意味は？', opts:['不義理をして行きにくい','レベルが高くて近寄りがたい','値段が高い','場所が遠い'], ans:0, diff:4},
+  {catKey:'wis', cat:'文学', q:'「幽玄」の美を重視した歌人は？', opts:['藤原定家','松尾芭蕉','紫式部','清少納言'], ans:0, diff:5},
+  {catKey:'wis', cat:'漢字', q:'「杜若」の読み方は？', opts:['かきつばた','とじゃく','もりわか','とわか'], ans:0, diff:3},
+  {catKey:'wis', cat:'文学', q:'「無常観」が色濃く表れる作品は？', opts:['方丈記','枕草子','竹取物語','源氏物語'], ans:0, diff:4},
+
+  // --- CHA: 対人・メンタル ---
+  {catKey:'cha', cat:'対人', q:'落ち込んでいる友人に、最初にかける言葉として最も適切なのは？', opts:['頑張れ！','何があったの？(傾聴)','私の時はね…','気にしすぎだよ'], ans:1, diff:4},
+  {catKey:'cha', cat:'対人', q:'相手の話を遮らず最後まで聞く姿勢を何という？', opts:['傾聴','主張','論破','説得'], ans:0, diff:2},
+  {catKey:'cha', cat:'心理', q:'「アサーション」とは？', opts:['自他尊重の自己表現','攻撃的な主張','完全な服従','無視すること'], ans:0, diff:4},
+  {catKey:'cha', cat:'対人', q:'初対面で信頼を築くために重要なのは？', opts:['誠実な態度','早口でまくしたてる','目を合わせない','話を独占する'], ans:0, diff:2},
+  {catKey:'cha', cat:'心理', q:'「共感」の説明として最も適切なのは？', opts:['相手の立場に立って感じ取ること','相手を見下すこと','相手を放置すること','相手を評価すること'], ans:0, diff:5},
+  {catKey:'cha', cat:'対人', q:'怒っている相手への対応として適切なのは？', opts:['まず落ち着かせる','すぐに反論する','無視する','大声で返す'], ans:0, diff:3},
+  {catKey:'cha', cat:'言葉', q:'「マウントを取る」の意味に近いのは？', opts:['優位性を誇示する','謙遜する','協力する','慰める'], ans:0, diff:2},
+  {catKey:'cha', cat:'対人', q:'良いフィードバックの原則として誤っているのは？', opts:['人格を否定する','具体的に伝える','行動に焦点を当てる','改善案を示す'], ans:0, diff:4},
+  {catKey:'cha', cat:'組織', q:'「心理的安全性」が高い組織の特徴は？', opts:['失敗を話しても責められない','常に緊張している','上下関係が絶対','意見を言えない'], ans:0, diff:4},
+  {catKey:'cha', cat:'対人', q:'SNSで炎上した際の対応として最も賢明なのは？', opts:['事実確認してから対応する','即座に反論を連投する','無言で削除して逃げる','相手を攻撃し返す'], ans:0, diff:3},
+  {catKey:'cha', cat:'対人', q:'傾聴の対義語に近い態度は？', opts:['話を遮る','相槌を打つ','目を見る','うなずく'], ans:0, diff:2},
+  {catKey:'cha', cat:'心理', q:'人間関係で「バウンダリー(境界線)」を保つ意義は？', opts:['自他を尊重し健全な関係を築く','相手を支配する','孤立すること','無関心になること'], ans:0, diff:5},
+  {catKey:'cha', cat:'対人', q:'説得力のある話し方の基本は？', opts:['結論から話す','話を長くする','専門用語を多用する','声を小さくする'], ans:0, diff:2},
+  {catKey:'cha', cat:'心理', q:'「レジリエンス」とは？', opts:['困難から回復する力','絶対に負けない力','感情を抑える力','無関心でいる力'], ans:0, diff:4},
+
+  // --- MAG: 創造・芸術・直感 ---
+  {catKey:'mag', cat:'音楽', q:'ベートーヴェンの交響曲第5番の通称は？', opts:['英雄','運命','田園','合唱'], ans:1, diff:2},
+  {catKey:'mag', cat:'美術', q:'ゴッホが自ら切ったとされる体の部位は？', opts:['耳','指','鼻','髪'], ans:0, diff:2},
+  {catKey:'mag', cat:'美術', q:'「シュルレアリスム」の特徴は？', opts:['無意識・夢を表現する','写実主義','幾何学的抽象','印象派の技法'], ans:0, diff:4},
+  {catKey:'mag', cat:'創造', q:'インスピレーションを大切にする芸術家に共通する態度は？', opts:['偶然性を受け入れる','計算だけに頼る','模倣に徹する','感情を排除する'], ans:0, diff:3},
+  {catKey:'mag', cat:'美術', q:'印象派の代表画家は？', opts:['モネ','ダ・ヴィンチ','ミケランジェロ','ピカソ'], ans:0, diff:2},
+  {catKey:'mag', cat:'文化', q:'「見立て」の技法が用いられる日本の伝統芸術は？', opts:['俳句・庭園','油絵','彫刻','写真'], ans:0, diff:4},
+  {catKey:'mag', cat:'音楽', q:'音楽における「不協和音」の効果として適切なのは？', opts:['緊張感を生む','常に不快なだけ','安定を強調する','無意味'], ans:0, diff:3},
+  {catKey:'mag', cat:'美術', q:'「アウトサイダー・アート」とは？', opts:['専門教育を受けない人の独創的表現','美術館専属の作品','模写のみの作品','商業広告'], ans:0, diff:5},
+  {catKey:'mag', cat:'美術', q:'色彩理論における補色の組み合わせは？', opts:['赤と緑','赤と青','黄と白','青と黒'], ans:0, diff:3},
+  {catKey:'mag', cat:'文化', q:'「余白の美」を大切にする芸術ジャンルは？', opts:['水墨画','油絵','フレスコ画','モザイク画'], ans:0, diff:3},
+  {catKey:'mag', cat:'創造', q:'ブレインストーミングの基本ルールは？', opts:['否定しない','即座に評価する','一人で行う','静かに考える'], ans:0, diff:2},
+  {catKey:'mag', cat:'文学', q:'意図的に定型を崩す短歌・俳句の技法は？', opts:['字余り・字足らず','定型厳守','押韻','対句'], ans:0, diff:5},
+  {catKey:'mag', cat:'美術', q:'ダダイスムが生まれた背景として正しいのは？', opts:['既存の価値観への反発','古典への回帰','写実主義の発展','宗教画の隆盛'], ans:0, diff:5},
+  {catKey:'mag', cat:'言葉', q:'「セレンディピティ」の意味は？', opts:['偶然の幸運な発見','計画通りの成功','失敗の連続','模倣による成功'], ans:0, diff:3},
+
+  // --- AGI: 直感・パターン・空間 ---
+  {catKey:'agi', cat:'数列', q:'数列 1, 4, 9, 16, ? の次に来る数は？', opts:['20','25','24','22'], ans:1, diff:2},
+  {catKey:'agi', cat:'パターン', q:'アルファベット A, C, E, G, ? の次は？', opts:['H','I','J','K'], ans:1, diff:2},
+  {catKey:'agi', cat:'空間', q:'時計が3時を指すとき、短針と長針の角度は？', opts:['60度','90度','120度','180度'], ans:1, diff:3},
+  {catKey:'agi', cat:'空間', q:'立方体の面の数は？', opts:['4','6','8','12'], ans:1, diff:1},
+  {catKey:'agi', cat:'空間', q:'紙を4回半分に折ると何層になる？', opts:['8','12','16','32'], ans:2, diff:3},
+  {catKey:'agi', cat:'空間', q:'鏡に映った文字「E」はどう見える？', opts:['鏡文字のE(左右反転)','そのままE','消える','回転したE'], ans:0, diff:2},
+  {catKey:'agi', cat:'空間', q:'標準的なサイコロの向かい合う面の数の和は？', opts:['6','7','8','9'], ans:1, diff:2},
+  {catKey:'agi', cat:'パターン', q:'今日が水曜日なら、10日後は何曜日？', opts:['土曜日','日曜日','月曜日','火曜日'], ans:0, diff:3},
+  {catKey:'agi', cat:'空間', q:'正五角形の内角の和は？', opts:['360度','450度','540度','720度'], ans:2, diff:3},
+  {catKey:'agi', cat:'論理', q:'古典パズル「3つのスイッチと1つの電球」を解く発想の核は？', opts:['熱を利用して判別する','色で判別する','音で判別する','重さで判別する'], ans:0, diff:5},
+  {catKey:'agi', cat:'確率', q:'トランプ52枚から2枚連続で引き両方エースになる確率の考え方は？', opts:['1枚目と2枚目で確率が変わる(非復元抽出)','常に1/52で一定','常に1/13で一定','計算不能'], ans:0, diff:5},
+  {catKey:'agi', cat:'空間', q:'正六角形の対称軸の数は？', opts:['3','4','6','8'], ans:2, diff:3},
+  {catKey:'agi', cat:'パターン', q:'「昨日の明日」とは？', opts:['今日','明日','明後日','昨日'], ans:0, diff:1},
+  {catKey:'agi', cat:'確率', q:'3人が同時にじゃんけんして1人だけ勝つ確率について正しいのは？', opts:['手の出し方の組合せに依存する','常に1/3','常に1/2','計算不能'], ans:0, diff:4},
+];
+
+/* ==========================================================
+   B. ステータス・クラス・技能データ
+========================================================== */
+const statMeta = {
+  int:{label:'知力 INT', color:'#8ac6d1'},
+  wis:{label:'叡智 WIS', color:'#c9a15a'},
+  cha:{label:'魅了 CHA', color:'#e39ba6'},
+  mag:{label:'魔力 MAG', color:'#9c6bd6'},
+  agi:{label:'敏捷 AGI', color:'#8bc98a'}
+};
+
+const classTable = {
+  'int-mag':'深淵の大魔導士', 'mag-int':'深淵の大魔導士',
+  'int-wis':'古文書の賢人',   'wis-int':'古文書の賢人',
+  'int-cha':'策謀の軍師',     'cha-int':'策謀の軍師',
+  'int-agi':'戦術指南役',     'agi-int':'戦術指南役',
+  'wis-cha':'導きの賢者',     'cha-wis':'導きの賢者',
+  'wis-mag':'祈祷の巫女／祈祷師','mag-wis':'祈祷の巫女／祈祷師',
+  'wis-agi':'隠密の学者',     'agi-wis':'隠密の学者',
+  'cha-mag':'吟遊の詩人',     'mag-cha':'吟遊の詩人',
+  'cha-agi':'遊撃の交渉人',   'agi-cha':'遊撃の交渉人',
+  'mag-agi':'舞踏する剣士',   'agi-mag':'舞踏する剣士'
+};
+
+const classReason = {
+  '深淵の大魔導士':'理を極める知力と、常識を超える発想の魔力が合わさり、世界の法則そのものを書き換える力を持つ。',
+  '古文書の賢人':'鋭い論理と深い知識が結びつき、失われた叡智を紐解く者として重宝される。',
+  '策謀の軍師':'冷静な論理と人の心を読む力を併せ持ち、戦局を陰から支配する頭脳として頼られる。',
+  '戦術指南役':'論理的思考とパターンを見抜く直感が、局面ごとの最適解を導き出す。',
+  '導きの賢者':'深い知識と人への共感が、迷える者たちを正しい道へと導く。',
+  '祈祷の巫女／祈祷師':'言葉と伝統への理解が、目に見えぬ力への回路を開く。',
+  '隠密の学者':'知識と鋭い観察眼を武器に、誰にも気づかれず真実へたどり着く。',
+  '吟遊の詩人':'人の心を動かす芸術性と、それを届ける対人力が、旅先で語り継がれる者を生む。',
+  '遊撃の交渉人':'直感的な判断力と対人スキルで、あらゆる局面を軽やかに切り抜ける。',
+  '舞踏する剣士':'芸術的な感性と鋭い反射神経が融合し、剣舞のごとき戦い方を生み出す。'
+};
+
+const skillDict = [
+  {keys:['短歌','俳句','和歌','詩','歌集','推敲'], name:'言霊紡ぎ', desc:'言葉に宿る力を紡ぎ、聞く者の心を静かに揺さぶる詠唱を操る。', rarity:'SSR'},
+  {keys:['絵','イラスト','アート','デザイン','ai','art','画像'], name:'幻影創造', desc:'虚空に幻影を描き出し、美をこの世に顕現させる力を持つ。', rarity:'SR'},
+  {keys:['酒','ウイスキー','whisky','飲'], name:'酩酊の錬金術', desc:'芳醇な液体を操り、心と身体を癒やしと高揚へ導く秘術。', rarity:'R'},
+  {keys:['競馬','馬','レース'], name:'疾風の加護', desc:'風を纏う駿馬と心を通わせ、勝利への道を読み切る加護を得る。', rarity:'R'},
+  {keys:['ジョジョ','ハンター','アニメ','漫画','スタンド'], name:'闘気覚醒', desc:'内に眠る闘志を解き放ち、常人を超えた力を瞬間的に発揮する。', rarity:'SR'},
+  {keys:['ザクロ','柘榴','ゴシック','闇','漆黒','美術館'], name:'深紅の呪縛', desc:'柘榴の色を纏う呪いにして祝福。深紅の力をその身に宿す。', rarity:'SSR'},
+  {keys:['コード','開発','プログラム','エンジニア','web','github'], name:'術式構築', desc:'見えざる術式を編み上げ、新たな仕組みをこの世に生み出す。', rarity:'SR'},
+  {keys:['法律','特許','知財','ip','商標','著作権'], name:'契約の盟約', desc:'古よりの契約と法の力を操り、秩序を紡ぎ守護する。', rarity:'R'},
+];
+const fallbackSkill = {name:'無属性の可能性', desc:'まだ何色にも染まらぬ、無限の可能性を秘めた力。これから何色にも染まりうる。', rarity:'N'};
+
+/* ==========================================================
+   B-2. Xポスト取得プロキシ設定
+   ※ Cloudflare Workerをデプロイした後、下記URLをご自身のもの
+     （例: https://isekai-x-proxy.your-subdomain.workers.dev）に
+     書き換えてください。未設定のままだと自動取得はできず、
+     手動貼り付けにフォールバックします。
+========================================================== */
+const X_PROXY_URL = "https://isekai-x-proxy.YOUR-SUBDOMAIN.workers.dev";
+
+async function fetchXPosts(){
+  const statusEl = document.getElementById('fetch-status');
+  const username = document.getElementById('xusername').value.replace(/^@/, '').trim();
+
+  if(!username){
+    statusEl.innerText = 'ユーザー名を入力してください。';
+    return;
+  }
+  if(X_PROXY_URL.includes('YOUR-SUBDOMAIN')){
+    statusEl.innerText = '自動取得は未設定です（Workerのデプロイ後にURLを設定してください）。下欄に手動で貼り付けてください。';
+    return;
+  }
+
+  statusEl.innerText = '投稿を取得しています…';
+  try{
+    const res = await fetch(`${X_PROXY_URL}/?username=${encodeURIComponent(username)}`);
+    const data = await res.json();
+    if(!data.ok){
+      statusEl.innerText = `取得できませんでした（${data.error || '不明なエラー'}）。下欄に手動で貼り付けてください。`;
+      return;
+    }
+    if(!data.text || data.count === 0){
+      statusEl.innerText = '公開投稿が見つかりませんでした。下欄に手動で貼り付けてください。';
+      return;
+    }
+    document.getElementById('xtext').value = data.text;
+    statusEl.innerText = `@${username} の投稿を ${data.count} 件取得しました。`;
+  }catch(err){
+    statusEl.innerText = '取得中にエラーが発生しました。下欄に手動で貼り付けてください。';
+  }
+}
+
+/* ==========================================================
+   C. 状態管理
+========================================================== */
+let currentQuestions = [];
+let currentIndex = 0;
+let answers = []; // {catKey, diff, correct}
+
+function startTest(){
+  currentQuestions = shuffleArray([...allQuestions]);
+  currentIndex = 0;
+  answers = [];
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('test-screen').classList.remove('hidden');
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+  document.getElementById('prog-fill').style.width = (currentIndex / total * 100) + '%';
+  document.getElementById('prog-text').innerText = `${currentIndex + 1} / ${total}`;
+  document.getElementById('prog-cat').innerText = statMeta[q.catKey].label;
+  document.getElementById('question-cat').innerText = `【${q.cat}】`;
+  document.getElementById('question-text').innerText = q.q;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-mark">${String.fromCharCode(65+idx)}</span>${opt}`;
+    btn.onclick = () => handleAnswer(idx);
+    container.appendChild(btn);
+  });
+}
+
+const praisePhrases = [
+  'すごい！さすがの判断です！',
+  'さすが……女神も驚いています',
+  '素晴らしい閃きですね！',
+  'その調子、まさに勇者の資質です！',
+  '女神、思わず微笑む一手',
+  '見事です！光が輝いています',
+  '天晴れ！その選択、称えましょう'
+];
+
+function showPraise(){
+  const el = document.getElementById('praise-toast');
+  el.innerText = praisePhrases[Math.floor(Math.random()*praisePhrases.length)];
+  el.classList.add('show');
+  clearTimeout(showPraise._t);
+  showPraise._t = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+function handleAnswer(selectedIndex){
+  const q = currentQuestions[currentIndex];
+  answers.push({catKey:q.catKey, diff:q.diff, correct: selectedIndex === q.ans});
+
+  if(Math.random() < 0.1){
+    showPraise();
+  }
+
+  currentIndex++;
+  if(currentIndex < currentQuestions.length){
+    showQuestion();
+  }else{
+    document.getElementById('prog-fill').style.width = '100%';
+    showResult();
+  }
+}
+
+/* ==========================================================
+   D. 採点・診断ロジック
+========================================================== */
+function ratioToIQ(ratio){
+  if(ratio < 0.2)  return Math.round(70 + ratio/0.2*10);
+  if(ratio < 0.4)  return Math.round(80 + (ratio-0.2)/0.2*20);
+  if(ratio < 0.6)  return Math.round(100 + (ratio-0.4)/0.2*15);
+  if(ratio < 0.8)  return Math.round(115 + (ratio-0.6)/0.2*20);
+  if(ratio < 0.95) return Math.round(135 + (ratio-0.8)/0.15*20);
+  return Math.round(155 + (ratio-0.95)/0.05*15);
+}
+
+function iqTierWord(iq){
+  if(iq < 90) return '見習いの';
+  if(iq < 110) return '一人前の';
+  if(iq < 130) return '熟達せし';
+  if(iq < 150) return '賢者級の';
+  return '伝説級の';
+}
+
+function computeStats(){
+  const raw = 0, byCat = {int:[],wis:[],cha:[],agi:[],mag:[]};
+  answers.forEach(a => byCat[a.catKey].push(a));
+
+  const stats = {};
+  let totalScore = 0, maxScore = 0;
+  Object.keys(byCat).forEach(k => {
+    const list = byCat[k];
+    let score = 0, max = 0;
+    list.forEach(a => { max += a.diff*10; if(a.correct) score += a.diff*10; });
+    totalScore += score; maxScore += max;
+    const ratio = max > 0 ? score/max : 0;
+    stats[k] = Math.max(1, Math.min(99, Math.round(ratio*99)));
+  });
+  const overallRatio = maxScore > 0 ? totalScore/maxScore : 0;
+  const iq = ratioToIQ(overallRatio);
+  return {stats, iq};
+}
+
+function analyzeSkills(text){
+  const t = (text||'').toLowerCase();
+  if(!t.trim()) return [fallbackSkill];
+  const matched = skillDict.map(s => {
+    const count = s.keys.reduce((sum,k)=> sum + (t.includes(k.toLowerCase()) ? 1 : 0), 0);
+    return {...s, count};
+  }).filter(s => s.count > 0).sort((a,b)=> b.count - a.count);
+  if(matched.length === 0) return [fallbackSkill];
+  return matched.slice(0,3);
+}
+
+function topTwoStats(stats){
+  return Object.keys(stats).sort((a,b)=> stats[b]-stats[a]).slice(0,2);
+}
+
+/* ==========================================================
+   E. 結果表示
+========================================================== */
+let finalResult = {};
+
+function showResult(){
+  const {stats, iq} = computeStats();
+  const [top1, top2] = topTwoStats(stats);
+  const className = classTable[`${top1}-${top2}`] || '流浪の旅人';
+  const reason = classReason[className] || '定まった型を持たず、どんな道にも進める自由な可能性を秘めている。';
+  const skills = analyzeSkills(document.getElementById('xtext').value);
+  const title = `${iqTierWord(iq)}${statMeta[top1].label.split(' ')[0]}を宿す者`;
+
+  finalResult = {iq, stats, className, title, skills};
+
+  document.getElementById('title-name').innerText = `『${title}』`;
+  document.getElementById('class-name').innerText = `転生後クラス：${className}`;
+  document.getElementById('iq-score').innerText = iq;
+
+  const statBlock = document.getElementById('stat-block');
+  statBlock.innerHTML = '';
+  Object.keys(statMeta).forEach(k => {
+    const val = stats[k];
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    row.innerHTML = `
+      <div class="stat-key">${statMeta[k].label}</div>
+      <div class="stat-track"><div class="stat-fill" style="width:${val}%;background:${statMeta[k].color}"></div></div>
+      <div class="stat-val">${val}</div>`;
+    statBlock.appendChild(row);
+  });
+
+  const skillList = document.getElementById('skill-list');
+  skillList.innerHTML = '';
+  skills.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'skill-card';
+    card.innerHTML = `
+      <div class="skill-head">
+        <span class="skill-name">${s.name}</span>
+        <span class="rarity ${s.rarity}">${s.rarity}</span>
+      </div>
+      <div class="skill-desc">${s.desc}</div>`;
+    skillList.appendChild(card);
+  });
+
+  document.getElementById('job-reason').innerText = reason;
+
+  document.getElementById('test-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.remove('hidden');
+
+  saveHistory();
+  renderHistory();
+}
+
+/* ==========================================================
+   F. シェア・履歴
+========================================================== */
+function shareOnX(){
+  const r = finalResult;
+  const skillNames = r.skills.map(s=>s.name).join('・');
+  const text = encodeURIComponent(
+`#異世界転生ステータス診断 を受けました！
+
+称号：『${r.title}』
+転生後クラス：${r.className}
+推定知力指数：${r.iq}
+目覚めし特殊技能：${skillNames}
+
+あなたも女神に見てもらう？
+[ここにあなたのテストURL]
+`
+  );
+  window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+}
+
+function saveHistory(){
+  try{
+    const key = 'isekai_status_history';
+    const list = JSON.parse(localStorage.getItem(key) || '[]');
+    list.unshift({
+      date: new Date().toLocaleDateString('ja-JP'),
+      title: finalResult.title,
+      className: finalResult.className,
+      iq: finalResult.iq
+    });
+    localStorage.setItem(key, JSON.stringify(list.slice(0,5)));
+  }catch(e){ /* localStorage unavailable: skip silently */ }
+}
+
+function renderHistory(){
+  try{
+    const list = JSON.parse(localStorage.getItem('isekai_status_history') || '[]');
+    if(list.length <= 1) return;
+    document.getElementById('history-block').classList.remove('hidden');
+    const el = document.getElementById('history-list');
+    el.innerHTML = '';
+    list.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'history-item';
+      row.innerHTML = `<span>${item.date} ${item.className}</span><span>IQ ${item.iq}</span>`;
+      el.appendChild(row);
+    });
+  }catch(e){ /* ignore */ }
+}
+
+/* ==========================================================
+   G. ユーティリティ
+========================================================== */
+function shuffleArray(array){
+  for(let i=array.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [array[i],array[j]] = [array[j],array[i]];
+  }
+  return array;
+}
+</script>
+</body>
+</html>
